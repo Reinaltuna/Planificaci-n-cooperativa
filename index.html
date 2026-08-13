@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Planificador Curricular Dinámico - Eight Academy (2026-2027)</title>
+    <title>Planificador Curricular Multi-Docente - Eight Academy (2026-2027)</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Lucide Icons -->
@@ -25,28 +25,33 @@
                     <i data-lucide="book-open-check" class="w-7 h-7"></i>
                 </div>
                 <div>
-                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-violet-950">Eight Academy — Planificador Multi-Docente</h1>
-                    <p class="text-xs text-violet-700 font-medium">Año Lectivo 2026 - 2027 • Carga y Gestión de Planificaciones</p>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-violet-950">Eight Academy — Portal Multi-Docente</h1>
+                    <p class="text-xs text-violet-700 font-medium">Gestión de Planificaciones e Historial de Mapeos (2026-2027)</p>
                 </div>
             </div>
 
-            <!-- CONTROLES SUPERIORES -->
+            <!-- PERFIL DOCENTE Y CONTROLES -->
             <div class="flex flex-wrap items-center gap-3">
+                <button onclick="toggleProfileModal()" class="px-3.5 py-2 bg-white/80 hover:bg-white text-violet-900 font-semibold text-xs rounded-xl transition flex items-center gap-2 border border-violet-200 shadow-sm">
+                    <i data-lucide="user-check" class="w-4 h-4 text-violet-600"></i>
+                    <span id="current-teacher-tag">Docente: No configurado</span>
+                </button>
+
                 <button onclick="triggerFileUpload()" class="px-4 py-2 bg-emerald-200 hover:bg-emerald-300 text-emerald-950 font-semibold text-xs rounded-xl transition flex items-center gap-2 shadow-sm border border-emerald-300/50">
-                    <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-800"></i> Subir Nuevo Mapeo (.xlsx)
+                    <i data-lucide="upload-cloud" class="w-4 h-4 text-emerald-800"></i> Cargar Nuevo Mapeo
                 </button>
                 <input type="file" id="excel-file-input" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleFileUpload(event)">
 
-                <div class="flex items-center gap-2 bg-sky-100/80 px-3.5 py-2 rounded-xl border border-sky-200 text-xs text-sky-900 font-medium">
+                <div class="flex items-center gap-2 bg-sky-100/80 px-3 py-2 rounded-xl border border-sky-200 text-xs text-sky-900 font-medium">
                     <i data-lucide="calendar" class="w-4 h-4 text-sky-600"></i>
                     <span id="live-date-text">Fecha del sistema</span>
-                    <button onclick="toggleSimulatedDateModal()" class="ml-1 text-[10px] bg-sky-200 hover:bg-sky-300 px-2 py-0.5 rounded-md text-sky-900 font-semibold transition">Probar Fecha</button>
+                    <button onclick="toggleSimulatedDateModal()" class="ml-1 text-[10px] bg-sky-200 hover:bg-sky-300 px-2 py-0.5 rounded-md text-sky-900 font-semibold transition">Simular</button>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- NOTIFICACIÓN DE SEMANA ACTIVA -->
+    <!-- BANNER DE SEMANA ACTIVA -->
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         <div id="active-week-banner" class="bg-gradient-to-r from-sky-100 via-indigo-100 to-purple-100 text-slate-800 p-5 rounded-3xl shadow-sm flex flex-col md:flex-row justify-between items-center gap-4 border border-indigo-200/60">
             <div class="flex items-start gap-4">
@@ -68,34 +73,29 @@
         </div>
     </section>
 
-    <!-- PANEL DE SELECCIÓN DE PLANIFICACIÓN Y FILTROS -->
+    <!-- HISTORIAL DE MAPEOS Y SELECTOR -->
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-5">
-        <div class="bg-white p-4 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div class="bg-white p-4 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col lg:flex-row justify-between items-center gap-4">
             
-            <!-- SELECTOR MULTI-PLAN -->
-            <div class="flex items-center gap-3 w-full md:w-auto">
-                <div class="p-2.5 bg-violet-100 text-violet-800 rounded-2xl">
-                    <i data-lucide="folder-kanban" class="w-5 h-5"></i>
+            <!-- Selector de Mapeo Activo -->
+            <div class="flex items-center gap-3 w-full lg:w-auto">
+                <div class="p-2.5 bg-emerald-100/70 text-emerald-800 rounded-2xl shrink-0">
+                    <i data-lucide="folder-archive" class="w-5 h-5"></i>
                 </div>
-                <div class="flex-1">
-                    <label for="plan-select" class="block text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-0.5">Planificación Activa:</label>
-                    <div class="flex items-center gap-2">
-                        <select id="plan-select" onchange="switchPlan(this.value)" class="text-xs font-bold text-slate-800 bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-violet-400 cursor-pointer">
-                            <!-- Opciones cargadas dinámicamente -->
-                        </select>
-                        <button id="delete-plan-btn" onclick="deleteCurrentPlan()" class="hidden px-2.5 py-1.5 bg-rose-100 hover:bg-rose-200 text-rose-800 rounded-xl text-xs font-semibold transition" title="Eliminar este plan personalizado">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        </button>
-                    </div>
+                <div class="w-full">
+                    <label for="mapping-selector" class="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Mapeo Curricular Seleccionado:</label>
+                    <select id="mapping-selector" onchange="switchMapping(this.value)" class="mt-0.5 bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold rounded-xl p-2 w-full focus:ring-2 focus:ring-violet-400 focus:outline-none">
+                        <!-- Opciones dinámicas -->
+                    </select>
                 </div>
             </div>
 
-            <!-- TABS & BÚSQUEDA -->
-            <div class="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end">
-                <button onclick="setFilter('ALL')" id="tab-ALL" class="tab-btn px-3.5 py-2 rounded-2xl text-xs font-semibold bg-violet-600 text-white shadow-sm">Todas las semanas</button>
-                <button onclick="setFilter('T1')" id="tab-T1" class="tab-btn px-3.5 py-2 rounded-2xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Trimestre 1</button>
-                <button onclick="setFilter('T2')" id="tab-T2" class="tab-btn px-3.5 py-2 rounded-2xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Trimestre 2</button>
-                <button onclick="setFilter('T3')" id="tab-T3" class="tab-btn px-3.5 py-2 rounded-2xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Trimestre 3</button>
+            <!-- Filtros y Búsqueda -->
+            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-end">
+                <button onclick="setFilter('ALL')" id="tab-ALL" class="tab-btn px-3.5 py-2 rounded-2xl text-xs font-semibold bg-violet-600 text-white shadow-sm">Todas</button>
+                <button onclick="setFilter('T1')" id="tab-T1" class="tab-btn px-3.5 py-2 rounded-2xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">T1</button>
+                <button onclick="setFilter('T2')" id="tab-T2" class="tab-btn px-3.5 py-2 rounded-2xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">T2</button>
+                <button onclick="setFilter('T3')" id="tab-T3" class="tab-btn px-3.5 py-2 rounded-2xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">T3</button>
                 
                 <div class="relative min-w-[180px]">
                     <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
@@ -112,10 +112,34 @@
         </div>
     </main>
 
-    <!-- MODAL DE PLANIFICACIÓN -->
+    <!-- MODAL DE PERFIL DE DOCENTE -->
+    <div id="profile-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+            <h3 class="text-base font-bold text-slate-800 mb-1">Perfil del Docente</h3>
+            <p class="text-xs text-slate-500 mb-4">Identifícate para mantener tus asignaturas e historial de mapeos separados.</p>
+            
+            <div class="space-y-3">
+                <div>
+                    <label class="text-xs font-semibold text-slate-600 block mb-1">Nombre Completo del Docente:</label>
+                    <input type="text" id="teacher-name-input" placeholder="Ej. Lcda. María Chen" class="w-full p-2.5 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-violet-400 focus:outline-none">
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-slate-600 block mb-1">Asignatura / Curso por Defecto:</label>
+                    <input type="text" id="teacher-subject-input" placeholder="Ej. Ciencias Naturales - 8vo EGB" class="w-full p-2.5 border border-slate-200 rounded-xl text-xs focus:ring-2 focus:ring-violet-400 focus:outline-none">
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-end gap-2">
+                <button onclick="toggleProfileModal()" class="px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancelar</button>
+                <button onclick="saveProfile()" class="px-4 py-2 bg-violet-600 text-white text-xs font-semibold rounded-xl hover:bg-violet-700 shadow-sm">Guardar Perfil</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE PLANIFICACIÓN DETALLADA CON ERCA ESPECÍFICO -->
     <div id="planner-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-hidden shadow-xl flex flex-col border border-slate-200">
-            <!-- Encabezado Modal -->
+            <!-- Encabezado -->
             <div class="bg-violet-100 p-6 border-b border-violet-200/80 flex justify-between items-start">
                 <div>
                     <div class="flex items-center gap-2 mb-1.5">
@@ -130,8 +154,9 @@
                 </button>
             </div>
 
-            <!-- Rutina en Colores Pasteles -->
+            <!-- Cuerpo del ERCA adaptado -->
             <div class="p-6 overflow-y-auto space-y-5 text-slate-700 text-xs sm:text-sm">
+                
                 <div class="bg-slate-50 border border-slate-200 p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2 text-slate-800">
                         <i data-lucide="laptop" class="w-4 h-4 text-violet-600"></i>
@@ -140,11 +165,11 @@
                     <div class="flex flex-wrap gap-1.5">
                         <span class="bg-white px-2.5 py-1 rounded-xl border border-slate-200 text-[10px] font-semibold text-slate-600">Plataforma Pleno</span>
                         <span class="bg-white px-2.5 py-1 rounded-xl border border-slate-200 text-[10px] font-semibold text-slate-600">MS Teams / Canvas LMS</span>
-                        <span class="bg-white px-2.5 py-1 rounded-xl border border-slate-200 text-[10px] font-semibold text-slate-600">GeoGebra / Kahoot / PhET</span>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- ACTIVACIÓN -->
                     <div class="border border-amber-200/80 bg-amber-50/70 p-4 rounded-2xl">
                         <div class="flex items-center gap-2 mb-2 text-amber-950 font-bold text-xs uppercase tracking-wider">
                             <span class="w-6 h-6 rounded-full bg-amber-200 text-amber-950 flex items-center justify-center font-black text-xs border border-amber-300">1</span>
@@ -153,6 +178,7 @@
                         <p id="modal-erca-a" class="text-xs leading-relaxed text-slate-700"></p>
                     </div>
 
+                    <!-- ANTICIPACIÓN -->
                     <div class="border border-sky-200/80 bg-sky-50/70 p-4 rounded-2xl">
                         <div class="flex items-center gap-2 mb-2 text-sky-950 font-bold text-xs uppercase tracking-wider">
                             <span class="w-6 h-6 rounded-full bg-sky-200 text-sky-950 flex items-center justify-center font-black text-xs border border-sky-300">2</span>
@@ -161,6 +187,7 @@
                         <p id="modal-erca-r" class="text-xs leading-relaxed text-slate-700"></p>
                     </div>
 
+                    <!-- CONSTRUCCIÓN -->
                     <div class="border border-emerald-200/80 bg-emerald-50/70 p-4 rounded-2xl">
                         <div class="flex items-center gap-2 mb-2 text-emerald-950 font-bold text-xs uppercase tracking-wider">
                             <span class="w-6 h-6 rounded-full bg-emerald-200 text-emerald-950 flex items-center justify-center font-black text-xs border border-emerald-300">3</span>
@@ -169,6 +196,7 @@
                         <p id="modal-erca-c" class="text-xs leading-relaxed text-slate-700"></p>
                     </div>
 
+                    <!-- CONSOLIDACIÓN -->
                     <div class="border border-purple-200/80 bg-purple-50/70 p-4 rounded-2xl">
                         <div class="flex items-center gap-2 mb-2 text-purple-950 font-bold text-xs uppercase tracking-wider">
                             <span class="w-6 h-6 rounded-full bg-purple-200 text-purple-950 flex items-center justify-center font-black text-xs border border-purple-300">4</span>
@@ -185,19 +213,22 @@
                     </div>
                     <div>
                         <h4 class="font-bold text-slate-800 text-xs mb-1">Evaluación & Evidencia Digital:</h4>
-                        <p id="modal-evaluacion" class="text-xs text-slate-600">Evaluación rápida en Plataforma Pleno / Entregable en Canvas LMS.</p>
+                        <p id="modal-evaluacion" class="text-xs text-slate-600">Comprobación en Plataforma Pleno / Entregables en Canvas LMS.</p>
                     </div>
                 </div>
             </div>
 
-            <!-- Footer Modal -->
+            <!-- Footer con Opción de Guardar Nuevo Archivo de Mapeo -->
             <div class="bg-slate-50 p-4 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-3">
                 <button id="modal-done-btn" class="w-full sm:w-auto px-4 py-2 bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl hover:bg-slate-300 transition">
                     Marcar como Planificada
                 </button>
-                <div class="flex gap-2 w-full sm:w-auto">
-                    <button onclick="copyWeeklyPlan()" class="flex-1 sm:flex-none px-4 py-2 bg-violet-600 text-white text-xs font-semibold rounded-xl hover:bg-violet-700 transition flex items-center justify-center gap-1.5 shadow-sm">
-                        <i data-lucide="copy" class="w-4 h-4"></i> Copiar Plan para Teams
+                <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+                    <button onclick="exportCurrentMappingJSON()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition flex items-center gap-1.5 shadow-sm">
+                        <i data-lucide="download" class="w-4 h-4"></i> Guardar Archivo Planificación (.json)
+                    </button>
+                    <button onclick="copyWeeklyPlan()" class="px-3.5 py-2 bg-violet-600 text-white text-xs font-semibold rounded-xl hover:bg-violet-700 transition flex items-center gap-1.5 shadow-sm">
+                        <i data-lucide="copy" class="w-4 h-4"></i> Copiar para Teams
                     </button>
                     <button onclick="closeModal()" class="px-4 py-2 bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl hover:bg-slate-300 transition">
                         Cerrar
@@ -211,7 +242,7 @@
     <div id="date-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
             <h3 class="text-base font-bold text-slate-800 mb-1.5">Simulador de Fecha (2026-2027)</h3>
-            <p class="text-xs text-slate-500 mb-4 leading-relaxed">Selecciona una fecha dentro del año escolar para verificar qué semana se activa automáticamente.</p>
+            <p class="text-xs text-slate-500 mb-4 leading-relaxed">Selecciona una fecha dentro del año escolar para verificar la semana activa.</p>
             <input type="date" id="simulated-date-input" value="2026-09-22" class="w-full p-2.5 border border-slate-200 rounded-xl text-xs mb-4 focus:ring-2 focus:ring-violet-400 focus:outline-none">
             <div class="flex justify-end gap-2">
                 <button onclick="resetRealDate()" class="px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Fecha Real</button>
@@ -221,119 +252,93 @@
     </div>
 
     <script>
-        // ESTADO GLOBAL & CONSTANTES
-        const DEFAULT_PLAN_ID = 'default_matematica_7';
-        const academicStart2026 = new Date('2026-09-07T00:00:00');
-
-        let plans = {};
-        let activePlanId = DEFAULT_PLAN_ID;
+        // ESTADO GLOBAL
         let currentFilter = 'ALL';
         let currentSelectedSem = null;
         let simulatedDate = null;
+        
+        let teacherProfile = {
+            name: "Docente General",
+            subject: "Matemática 7mo EGB"
+        };
 
-        // DATASET PREDETERMINADO (Matemática 7mo EGB)
-        const DEFAULT_DATASET = [
+        const academicStart2026 = new Date('2026-09-07T00:00:00');
+
+        // MAPEO DEFAULT BASE
+        const defaultDataset = [
             { sem: 1, trim: "T1", unit: "U1", startDate: "2026-09-07", endDate: "2026-09-11", fechasText: "07 al 11 sept. 2026", tema: "Diagnóstico y adaptación escolar", dcd: "Evaluación diagnóstica inicial y nivelación de habilidades matemáticas.", competencias: "Razonamiento lógico y socioemocional." },
             { sem: 2, trim: "T1", unit: "U1", startDate: "2026-09-14", endDate: "2026-09-18", fechasText: "14 al 18 sept. 2026", tema: "Nivelación en cálculo mental y algoritmos", dcd: "Reforzar operaciones fundamentales con números naturales.", competencias: "Competencias digitales. Razonamiento lógico." },
             { sem: 3, trim: "T1", unit: "U1", startDate: "2026-09-21", endDate: "2026-09-25", fechasText: "21 al 25 sept. 2026", tema: "El plano cartesiano con números naturales", dcd: "M.3.1.2. Leer y ubicar pares ordenados en el plano cartesiano con números naturales.", competencias: "Competencias digitales. Aprendizaje interactivo." },
             { sem: 4, trim: "T1", unit: "U1", startDate: "2026-09-28", endDate: "2026-10-02", fechasText: "28 sept. al 02 oct. 2026", tema: "Adición y sustracción de naturales y propiedades", dcd: "M.3.1.7. Reconocer términos de la adición y sustracción y calcular sumas y restas.", competencias: "Competencias digitales. Razonamiento lógico." },
-            { sem: 5, trim: "T1", unit: "U1", startDate: "2026-10-05", endDate: "2026-10-09", fechasText: "05 al 09 oct. 2026", tema: "Multiplicación de números naturales y propiedades", dcd: "M.3.1.9. Reconocer términos y realizar multiplicaciones entre números naturales.", competencias: "Competencias digitales. Razonamiento analítico." },
-            { sem: 6, trim: "T1", unit: "U1", startDate: "2026-10-12", endDate: "2026-10-16", fechasText: "12 al 16 oct. 2026", tema: "Variables y diagramas estadísticos", dcd: "M.3.3.1. Analizar y representar en tablas de frecuencia y gráficos de barras datos discretos.", competencias: "Competencias digitales. Análisis de datos." },
-            { sem: 7, trim: "T1", unit: "U2", startDate: "2026-10-19", endDate: "2026-10-23", fechasText: "19 al 23 oct. 2026", tema: "División de números naturales y operaciones combinadas", dcd: "M.3.1.11. Resolver divisiones entre números naturales con residuo utilizando la tecnología.", competencias: "Competencias digitales. Resolución de problemas." },
-            { sem: 8, trim: "T1", unit: "U2", startDate: "2026-10-26", endDate: "2026-10-30", fechasText: "26 al 30 oct. 2026", tema: "Potenciación y radicación de naturales", dcd: "M.3.1.19. Identificar la potenciación como una multiplicación abreviada en números naturales.", competencias: "Razonamiento matemático abstracto." },
-            { sem: 9, trim: "T1", unit: "U2", startDate: "2026-11-02", endDate: "2026-11-06", fechasText: "02 al 06 nov. 2026", tema: "Radicación de números naturales (Profundización)", dcd: "M.3.1.21. Reconocer la radicación como la operación inversa de la potenciación.", competencias: "Pensamiento crítico y digital." },
-            { sem: 10, trim: "T1", unit: "U2", startDate: "2026-11-09", endDate: "2026-11-13", fechasText: "09 al 13 nov. 2026", tema: "Resolución de problemas con potencias y raíces", dcd: "M.3.1.22. Resolver y plantear problemas con sumas, restas, multiplicaciones y divisiones con potencias.", competencias: "Resolución de problemas contextualizados." },
-            { sem: 11, trim: "T1", unit: "U2", startDate: "2026-11-16", endDate: "2026-11-20", fechasText: "16 al 20 nov. 2026", tema: "Adición y sustracción de fracciones", dcd: "M.3.1.39. Calcular sumas y restas con fracciones obteniendo el denominador común.", competencias: "Razonamiento lógico y numérico." },
-            { sem: 12, trim: "T1", unit: "U2", startDate: "2026-11-23", endDate: "2026-11-27", fechasText: "23 al 27 nov. 2026", tema: "Multiplicación de fracciones y fracción de un número", dcd: "M.3.1.40. Realizar multiplicaciones de fracciones con simplificación en situaciones reales.", competencias: "Competencias digitales y analíticas." },
-            { sem: 13, trim: "T1", unit: "U2", startDate: "2026-11-30", endDate: "2026-12-04", fechasText: "30 nov. al 04 dic. 2026", tema: "Repaso general y Proyectos Integradores", dcd: "Consolidación de destrezas clave del primer trimestre mediante aprendizaje basado en proyectos.", competencias: "Trabajo colaborativo y comunicación." },
-            { sem: 14, trim: "T1", unit: "EVAL", startDate: "2026-12-07", endDate: "2026-12-11", fechasText: "07 al 11 dic. 2026", tema: "Evaluaciones Sumativas Trimestre 1", dcd: "Evaluación de los aprendizajes alcanzados en el Primer Trimestre.", competencias: "Autoevaluación y síntesis." },
-            { sem: 15, trim: "T1", unit: "REF", startDate: "2026-12-14", endDate: "2026-12-18", fechasText: "14 al 18 dic. 2026", tema: "Refuerzo Pedagógico Trimestre 1", dcd: "Recuperación pedagógica focalizada y retroalimentación personalizada.", competencias: "Resiliencia académica." }
+            { sem: 5, trim: "T1", unit: "U1", startDate: "2026-10-05", endDate: "2026-10-09", fechasText: "05 al 09 oct. 2026", tema: "Multiplicación de números naturales y propiedades", dcd: "M.3.1.9. Reconocer términos y realizar multiplicaciones entre números naturales.", competencias: "Competencias digitales. Razonamiento analítico." }
         ];
 
-        // INICIALIZACIÓN DE ARCHIVOS Y MULTI-PLANES
-        function initPlans() {
-            const savedPlans = localStorage.getItem('eight_academy_plans_v2');
-            const savedActiveId = localStorage.getItem('eight_academy_active_plan_id');
+        // ESTRUCTURA DE ALMACENAMIENTO MULTI-MAPEO
+        let mappingsStorage = []; // Array de objetos { id, teacher, subject, fileName, dateCreated, data }
+        let activeMappingId = null;
 
-            if (savedPlans) {
+        // ALMACENAMIENTO Y MULTI-DOCENTE
+        function initStore() {
+            const savedProfile = localStorage.getItem('eight_teacher_profile');
+            if (savedProfile) {
+                teacherProfile = JSON.parse(savedProfile);
+            }
+            updateProfileUI();
+
+            const savedMappings = localStorage.getItem('eight_mappings_registry');
+            if (savedMappings) {
                 try {
-                    plans = JSON.parse(savedPlans);
-                } catch(e) {
-                    console.error("Error al cargar planificaciones", e);
-                    plans = {};
-                }
+                    mappingsStorage = JSON.parse(savedMappings);
+                } catch(e) { console.error(e); }
             }
 
-            // Asegurar que siempre exista el plan predeterminado
-            if (!plans[DEFAULT_PLAN_ID]) {
-                plans[DEFAULT_PLAN_ID] = {
-                    id: DEFAULT_PLAN_ID,
-                    name: "Matemática 7mo EGB (Predeterminado 2026-2027)",
-                    data: DEFAULT_DATASET,
-                    completedWeeks: []
+            if (mappingsStorage.length === 0) {
+                // Crear mapeo inicial por defecto
+                const defaultEntry = {
+                    id: 'map_default',
+                    teacher: teacherProfile.name,
+                    subject: teacherProfile.subject,
+                    fileName: "Matemática 7mo EGB (Base 2026)",
+                    dateCreated: new Date().toISOString(),
+                    data: defaultDataset
                 };
+                mappingsStorage.push(defaultEntry);
+                saveRegistryToLocalStorage();
             }
 
-            activePlanId = (savedActiveId && plans[savedActiveId]) ? savedActiveId : DEFAULT_PLAN_ID;
-            savePlansToStorage();
-            renderPlanSelector();
+            activeMappingId = mappingsStorage[0].id;
+            populateMappingSelector();
+        }
+
+        function saveRegistryToLocalStorage() {
+            localStorage.setItem('eight_mappings_registry', JSON.stringify(mappingsStorage));
+        }
+
+        function getActiveDataset() {
+            const found = mappingsStorage.find(m => m.id === activeMappingId);
+            return found ? found.data : defaultDataset;
+        }
+
+        function populateMappingSelector() {
+            const selector = document.getElementById('mapping-selector');
+            selector.innerHTML = '';
+
+            mappingsStorage.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m.id;
+                opt.textContent = `[${m.teacher}] ${m.subject} — ${m.fileName}`;
+                if (m.id === activeMappingId) opt.selected = true;
+                selector.appendChild(opt);
+            });
+        }
+
+        function switchMapping(id) {
+            activeMappingId = id;
             updateLiveDate();
             renderCards();
         }
 
-        function savePlansToStorage() {
-            localStorage.setItem('eight_academy_plans_v2', JSON.stringify(plans));
-            localStorage.setItem('eight_academy_active_plan_id', activePlanId);
-        }
-
-        function getCurrentPlan() {
-            return plans[activePlanId] || plans[DEFAULT_PLAN_ID];
-        }
-
-        function renderPlanSelector() {
-            const select = document.getElementById('plan-select');
-            select.innerHTML = '';
-
-            Object.values(plans).forEach(plan => {
-                const opt = document.createElement('option');
-                opt.value = plan.id;
-                opt.textContent = plan.name;
-                if (plan.id === activePlanId) opt.selected = true;
-                select.appendChild(opt);
-            });
-
-            const deleteBtn = document.getElementById('delete-plan-btn');
-            if (activePlanId !== DEFAULT_PLAN_ID) {
-                deleteBtn.classList.remove('hidden');
-            } else {
-                deleteBtn.classList.add('hidden');
-            }
-        }
-
-        function switchPlan(newPlanId) {
-            if (plans[newPlanId]) {
-                activePlanId = newPlanId;
-                savePlansToStorage();
-                renderPlanSelector();
-                updateLiveDate();
-                renderCards();
-            }
-        }
-
-        function deleteCurrentPlan() {
-            if (activePlanId === DEFAULT_PLAN_ID) return;
-            const current = getCurrentPlan();
-            if (confirm(`¿Deseas eliminar la planificación "${current.name}" de tu navegador?`)) {
-                delete plans[activePlanId];
-                activePlanId = DEFAULT_PLAN_ID;
-                savePlansToStorage();
-                renderPlanSelector();
-                updateLiveDate();
-                renderCards();
-            }
-        }
-
-        // CARGA Y PROCESAMIENTO DE EXCEL CORREGIDO
+        // CARGA DE NUEVOS EXCEL Y CREACIÓN DE NUEVO ARCHIVO
         function triggerFileUpload() {
             document.getElementById('excel-file-input').click();
         }
@@ -350,56 +355,47 @@
                 const sheet = workbook.Sheets[sheetName];
                 const jsonRows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
 
-                parseAndMapExcelData(jsonRows, file.name);
+                parseAndAddNewMapping(jsonRows, file.name);
             };
             reader.readAsArrayBuffer(file);
-            event.target.value = '';
         }
 
-        function parseAndMapExcelData(rows, fileName) {
+        function parseAndAddNewMapping(rows, fileName) {
             let parsedDataset = [];
-            let weekCounter = 1;
+            let currentSem = 1;
 
             for (let i = 0; i < rows.length; i++) {
                 const row = rows[i];
                 if (!row || row.length === 0) continue;
 
-                const rowText = row.map(cell => cell !== null && cell !== undefined ? String(cell).trim() : "").filter(Boolean);
-                if (rowText.length === 0) continue;
+                const rowStr = row.join(" ").toLowerCase();
+                if (rowStr.includes("trimestre") || rowStr.includes("autor") || rowStr.includes("área")) continue;
 
-                const fullRowStr = rowText.join(" ").toLowerCase();
-                
-                // Omitir cabeceras o metadatos de la institución
-                if (
-                    fullRowStr.includes("unidad educativa") || 
-                    fullRowStr.includes("autor:") || 
-                    fullRowStr.includes("área:") || 
-                    fullRowStr.includes("plan curricular") ||
-                    fullRowStr.includes("destreza con criterio") && fullRowStr.includes("semana")
-                ) {
-                    continue;
-                }
+                let semNo = null;
+                let tema = "";
+                let dcd = "";
+                let comp = "";
+                let unit = "U1";
+                let trim = "T1";
 
-                let explicitSem = null;
-                let textBlocks = [];
-
-                rowText.forEach(cellStr => {
-                    // Detectar si la celda es explícitamente "Semana X" o "Sem X"
-                    const semMatch = cellStr.match(/^semana\s*(\d+)/i) || cellStr.match(/^sem\.\s*(\d+)/i);
-                    if (semMatch) {
-                        explicitSem = parseInt(semMatch[1]);
-                    } else if (!/^\d+$/.test(cellStr) && cellStr.length > 2) {
-                        textBlocks.push(cellStr);
+                row.forEach(cell => {
+                    if (cell === null || cell === undefined) return;
+                    const val = String(cell).trim();
+                    if (/^\d+$/.test(val) && parseInt(val) <= 50) {
+                        semNo = parseInt(val);
+                    } else if (val.includes("M.") || val.includes("CN.") || val.includes("CS.") || val.includes("LL.") || val.includes("DCD") || val.length > 40) {
+                        if (val.match(/[A-Z]{1,2}\.\d/)) {
+                            dcd += (dcd ? "\n" : "") + val;
+                        } else {
+                            tema += (tema ? " " : "") + val;
+                        }
+                    } else if (val.toLowerCase().includes("competencia")) {
+                        comp = val;
                     }
                 });
 
-                if (textBlocks.length > 0) {
-                    let tema = textBlocks[0];
-                    let dcd = textBlocks.length > 1 ? textBlocks.slice(1).join(" ") : textBlocks[0];
-                    
-                    // Asegurar asignación secuencial limpia
-                    const semNum = explicitSem ? explicitSem : weekCounter;
-
+                if (tema || dcd) {
+                    const semNum = semNo || currentSem;
                     const sDate = new Date(academicStart2026);
                     sDate.setDate(sDate.getDate() + (semNum - 1) * 7);
                     
@@ -410,76 +406,173 @@
                     const endStr = eDate.toISOString().split('T')[0];
                     const fechasText = `${sDate.getDate().toString().padStart(2, '0')} al ${eDate.getDate().toString().padStart(2, '0')} ${sDate.toLocaleString('es-EC', { month: 'short' })}. 2026`;
 
-                    let trim = "T1";
                     if (semNum > 27) trim = "T3";
                     else if (semNum > 15) trim = "T2";
 
                     parsedDataset.push({
                         sem: semNum,
                         trim: trim,
-                        unit: `U${Math.ceil(semNum / 6)}`,
+                        unit: unit,
                         startDate: startStr,
                         endDate: endStr,
                         fechasText: fechasText,
-                        tema: tema,
-                        dcd: dcd,
-                        competencias: "Competencias digitales. Razonamiento crítico y colaborativo."
+                        tema: tema || "Tema Curricular Especificado",
+                        dcd: dcd || "Destreza con Criterio de Desempeño correspondiente.",
+                        competencias: comp || "Competencias Digitales y Pensamiento Crítico."
                     });
 
-                    weekCounter++;
+                    currentSem = semNum + 1;
                 }
             }
 
             if (parsedDataset.length > 0) {
-                const newPlanId = 'plan_' + Date.now();
-                const cleanName = fileName.replace(/\.[^/.]+$/, "") + " (2026-2027)";
-
-                plans[newPlanId] = {
-                    id: newPlanId,
-                    name: cleanName,
-                    data: parsedDataset,
-                    completedWeeks: []
+                // CREAR UN NUEVO REGISTRO SIN REEMPLAZAR EL ANTERIOR
+                const newId = 'map_' + Date.now();
+                const newEntry = {
+                    id: newId,
+                    teacher: teacherProfile.name,
+                    subject: teacherProfile.subject,
+                    fileName: fileName,
+                    dateCreated: new Date().toISOString(),
+                    data: parsedDataset
                 };
 
-                activePlanId = newPlanId;
-                savePlansToStorage();
-                renderPlanSelector();
+                mappingsStorage.unshift(newEntry); // Agregar al inicio del historial
+                saveRegistryToLocalStorage();
+                activeMappingId = newId;
+
+                populateMappingSelector();
                 updateLiveDate();
                 renderCards();
 
-                alert(`¡Planificación "${cleanName}" procesada con éxito! Se han estructurado ${parsedDataset.length} semanas secuenciales.`);
+                alert(`¡Nuevo mapeo registrado con éxito!\nDocente: ${teacherProfile.name}\nMateria: ${teacherProfile.subject}\nSe agregaron ${parsedDataset.length} semanas al historial sin sobreescribir planificaciones previas.`);
             } else {
-                alert("No se pudo extraer información del archivo. Asegúrate de que contenga filas con los temas y destrezas pedagógicas.");
+                alert("No se pudieron extraer datos del archivo. Verifica la estructura del Excel.");
             }
         }
 
-        // GENERADOR DINÁMICO DE RUTINAS ERCA
-        function generateRutina(item) {
-            const t = item.tema || "tema de estudio";
-            const d = item.dcd || "la destreza clave";
+        // GENERADOR DINÁMICO DE ACTIVIDADES ESPECÍFICAS SEGÚN TEMA (REGLA 3)
+        function generateDynamicActivities(item) {
+            const topic = (item.tema + " " + item.dcd).toLowerCase();
 
-            return {
-                a: `Dinámica 'Exploración Activa': Preguntas detonantes y activación de saberes previos con herramientas digitales sobre: "${t}".`,
-                r: `Reflexión guiada: ¿Cuál es la importancia práctica de comprender "${t}" en entornos reales y disciplinares?`,
-                c: `Construcción conceptual: Exposición participativa, análisis estructurado y ejercitación guiada enfocado en: ${d}.`,
-                k: `Consolidación y aplicación: Resolución individual o grupal de retos prácticos y comprobación en Plataforma Pleno/Canvas.`
-            };
+            // Lógica semántica según palabras clave
+            if (topic.includes("plano") || topic.includes("cartesiano") || topic.includes("coordenada")) {
+                return {
+                    a: `Observar un video interactivo o mapa digital de la comunidad. Identificar cómo se ubican los puntos cardinales y referencias cartográficas.`,
+                    r: `¿De qué manera los sistemas GPS o aplicaciones como Google Maps emplean los pares ordenados para fijar nuestra ubicación exacta?`,
+                    c: `Explicación y ejercitación guiada para ubicar pares ordenados (x, y) en el primer cuadrante del plano cartesiano utilizando GeoGebra.`,
+                    k: `Resolución individual de retos digitales en Canvas LMS: 'Búsqueda del tesoro mediante coordenadas cartesianas'.`
+                };
+            } else if (topic.includes("multiplica") || topic.includes("producto") || topic.includes("factor")) {
+                return {
+                    a: `Realizar un juego de cálculo mental rápido con tarjetas interactivas sobre tablas de multiplicar y propiedades de la multiplicación.`,
+                    r: `¿En qué situaciones comerciales o de la vida cotidiana resulta más eficiente multiplicar que realizar sumas sucesivas?`,
+                    c: `Demostración en pizarra del algoritmo de la multiplicación de varios dígitos y sus propiedades (conmutativa, asociativa y distributiva).`,
+                    k: `Completa la prueba rápida en Plataforma Pleno sobre resolución de problemas con operaciones multiplicativas.`
+                };
+            } else if (topic.includes("divis") || topic.includes("cociente") || topic.includes("residuo")) {
+                return {
+                    a: `Dinámica de reparto equitativo de objetos o fichas virtuales entre grupos de trabajo para analizar sobrantes.`,
+                    r: `¿Qué significado práctico tiene el residuo cuando repartimos elementos que no se pueden dividir exactamente?`,
+                    c: `Análisis paso a paso del algoritmo de la división entre números naturales de 2 y 3 cifras. Verificación mediante prueba del nueve.`,
+                    k: `Taller guiado de resolución de problemas de reparto proporcional en hojas de trabajo digitales.`
+                };
+            } else if (topic.includes("fracci") || topic.includes("denominador") || topic.includes("numerador")) {
+                return {
+                    a: `Uso del simulador PhET 'Construir una fracción' para manipular gráficos y representar partes de un todo de forma visual.`,
+                    r: `¿Por qué es necesario amplificar o simplificar fracciones antes de realizar sumas y restas entre ellas?`,
+                    c: `Modelación del procedimiento del mínimo común múltiplo (m.c.m.) para sumar y restar fracciones heterogéneas.`,
+                    k: `Desarrollo de ejercicios interactivos en vivo y retroalimentación mediante la Plataforma Pleno.`
+                };
+            } else if (topic.includes("estadís") || topic.includes("gráfico") || topic.includes("frecuencia") || topic.includes("tabla")) {
+                return {
+                    a: `Sondeo express en tiempo real usando Microsoft Forms sobre hábitos de estudio de los estudiantes.`,
+                    r: `¿Cómo nos ayuda la representación gráfica a comprender millones de datos en un solo vistazo?`,
+                    c: `Organización de datos recolectados en tablas de frecuencia absolutas y construcción de diagramas de barras y poligonales.`,
+                    k: `Elaboración individual de un informe estadístico breve basado en datos del aula y cargado en MS Teams.`
+                };
+            } else if (topic.includes("geomet") || topic.includes("ángulo") || topic.includes("triángul") || topic.includes("perímetro")) {
+                return {
+                    a: `Exploración en el entorno escolar o virtual buscando formas geométricas y clasificándolas según sus lados o ángulos.`,
+                    r: `¿Cuál es la importancia de la rigidez de los triángulos en la construcción de puentes y estructuras?`,
+                    c: `Construcción geométrica con regla, compás o GeoGebra de polígonos y cálculo de perímetros y áreas básicas.`,
+                    k: `Envío del producto geométrico diseñado al portafolio digital de Canvas LMS.`
+                };
+            } else {
+                // Generador genérico contextualizado al tema
+                return {
+                    a: `Actividad de lluvia de ideas y asociación de conocimientos previos relacionados específicamente con "${item.tema}".`,
+                    r: `Formulación de una pregunta problema reflexiva: ¿Cómo se aplica "${item.tema}" en el entorno profesional y cotidiano?`,
+                    c: `Presentación conceptual interactiva sobre la destreza "${item.dcd}". Ejemplificación guiada y resolución colaborativa de casos.`,
+                    k: `Evaluación formativa de consolidación y comprobación de aprendizaje mediante Plataforma Pleno.`
+                };
+            }
         }
 
+        // EXPORTAR Y GUARDAR REGISTROS DE MAPEOS A ARCHIVOS JSON (REGLA 2)
+        function exportCurrentMappingJSON() {
+            const currentData = getActiveDataset();
+            const activeMappingObj = mappingsStorage.find(m => m.id === activeMappingId);
+
+            const exportPayload = {
+                institution: "Eight Academy",
+                academicYear: "2026-2027",
+                teacher: teacherProfile.name,
+                subject: teacherProfile.subject,
+                exportedAt: new Date().toISOString(),
+                fileNameOriginal: activeMappingObj ? activeMappingObj.fileName : "Planificacion",
+                mappingData: currentData
+            };
+
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportPayload, null, 2));
+            const downloadAnchor = document.createElement('a');
+            
+            const safeSubject = teacherProfile.subject.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+            const dateStamp = new Date().toISOString().split('T')[0];
+            
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `Planificacion_${safeSubject}_${dateStamp}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        }
+
+        // MANEJO DE PERFIL DOCENTE
+        function toggleProfileModal() {
+            document.getElementById('teacher-name-input').value = teacherProfile.name;
+            document.getElementById('teacher-subject-input').value = teacherProfile.subject;
+            document.getElementById('profile-modal').classList.toggle('hidden');
+        }
+
+        function saveProfile() {
+            const name = document.getElementById('teacher-name-input').value.trim();
+            const subject = document.getElementById('teacher-subject-input').value.trim();
+
+            if (name) teacherProfile.name = name;
+            if (subject) teacherProfile.subject = subject;
+
+            localStorage.setItem('eight_teacher_profile', JSON.stringify(teacherProfile));
+            updateProfileUI();
+            toggleProfileModal();
+            populateMappingSelector();
+        }
+
+        function updateProfileUI() {
+            document.getElementById('current-teacher-tag').textContent = `${teacherProfile.name} (${teacherProfile.subject})`;
+        }
+
+        // FECHAS Y SEMANA ACTIVA
         function getCurrentDateObj() {
             return simulatedDate ? new Date(simulatedDate) : new Date();
         }
 
         function getActiveWeek() {
-            const currentPlan = getCurrentPlan();
-            const dataset = currentPlan.data;
-            if (!dataset || dataset.length === 0) return { week: null, status: 'NONE' };
-
+            const dataset = getActiveDataset();
             const todayStr = getCurrentDateObj().toISOString().split('T')[0];
             let active = dataset.find(w => todayStr >= w.startDate && todayStr <= w.endDate);
             if (!active) {
-                if (todayStr < dataset[0].startDate) return { week: dataset[0], status: 'UPCOMING' };
-                if (todayStr > dataset[dataset.length - 1].endDate) return { week: dataset[dataset.length - 1], status: 'FINISHED' };
+                if (dataset.length > 0 && todayStr < dataset[0].startDate) return { week: dataset[0], status: 'UPCOMING' };
+                if (dataset.length > 0 && todayStr > dataset[dataset.length - 1].endDate) return { week: dataset[dataset.length - 1], status: 'FINISHED' };
                 active = dataset.find(w => w.startDate > todayStr) || dataset[0];
                 return { week: active, status: 'NEXT' };
             }
@@ -494,23 +587,22 @@
             const activeInfo = getActiveWeek();
             const w = activeInfo.week;
 
-            if (!w) return;
-
-            document.getElementById('banner-trimestre').textContent = w.trim === 'T1' ? '1.º Trimestre' : (w.trim === 'T2' ? '2.º Trimestre' : '3.º Trimestre');
-            document.getElementById('banner-badge').textContent = activeInfo.status === 'CURRENT' ? `SEMANA ${w.sem} EN CURSO` : `PRÓXIMA: SEMANA ${w.sem}`;
-            document.getElementById('banner-title').textContent = `Semana ${w.sem}: ${w.tema}`;
-            document.getElementById('banner-dcd').textContent = w.dcd;
-            document.getElementById('banner-action-btn').onclick = () => openPlannerModal(w.sem);
+            if (w) {
+                document.getElementById('banner-trimestre').textContent = w.trim === 'T1' ? '1.º Trimestre' : (w.trim === 'T2' ? '2.º Trimestre' : '3.º Trimestre');
+                document.getElementById('banner-badge').textContent = activeInfo.status === 'CURRENT' ? `SEMANA ${w.sem} EN CURSO` : `PRÓXIMA: SEMANA ${w.sem}`;
+                document.getElementById('banner-title').textContent = `Semana ${w.sem}: ${w.tema}`;
+                document.getElementById('banner-dcd').textContent = w.dcd;
+                document.getElementById('banner-action-btn').onclick = () => openPlannerModal(w.sem);
+            }
         }
 
-        // RENDERIZADO DE TARJETAS
+        // RENDER DE TARJETAS
         function renderCards() {
             const container = document.getElementById('weeks-container');
             const searchVal = document.getElementById('search-input').value.toLowerCase();
-            const currentPlan = getCurrentPlan();
-            const dataset = currentPlan.data;
-            const completedList = currentPlan.completedWeeks || [];
+            const dataset = getActiveDataset();
             const activeWeekObj = getActiveWeek().week;
+            const completedList = JSON.parse(localStorage.getItem(`eight_completed_${activeMappingId}`) || '[]');
 
             container.innerHTML = '';
 
@@ -520,7 +612,7 @@
             });
 
             if (filtered.length === 0) {
-                container.innerHTML = `<div class="col-span-full py-12 text-center text-slate-400 text-xs font-medium">No se encontraron semanas coincidentes en este plan.</div>`;
+                container.innerHTML = `<div class="col-span-full py-12 text-center text-slate-400 text-xs font-medium">No se encontraron semanas registradas en este mapeo.</div>`;
                 return;
             }
 
@@ -536,32 +628,28 @@
                 card.innerHTML = `
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-3">
-                            <span class="text-[11px] font-bold px-3 py-1 rounded-full ${
-                                isActive ? 'bg-violet-200 text-violet-950 border border-violet-300' : 'bg-slate-100 text-slate-600'
-                            }">
-                                Semana ${item.sem}
-                            </span>
-                            <span class="text-[10px] font-semibold text-slate-400 bg-slate-50 px-2 py-0.5 rounded-md border border-slate-100">
-                                ${item.fechasText}
-                            </span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="bg-violet-100 text-violet-900 font-bold text-xs px-2.5 py-1 rounded-xl">Semana ${item.sem}</span>
+                                ${isActive ? '<span class="bg-amber-200 text-amber-950 font-bold text-[10px] px-2 py-0.5 rounded-lg">ACTIVA</span>' : ''}
+                                ${isDone ? '<span class="bg-emerald-100 text-emerald-800 font-semibold text-[10px] px-2 py-0.5 rounded-lg flex items-center gap-1"><i data-lucide="check" class="w-3 h-3"></i> Listo</span>' : ''}
+                            </div>
+                            <span class="text-[11px] font-semibold text-slate-400">${item.unit}</span>
                         </div>
 
-                        <h3 class="text-sm font-bold text-slate-900 mb-1 line-clamp-2">${item.tema}</h3>
-                        <p class="text-xs text-slate-500 line-clamp-3 mb-4 leading-relaxed">${item.dcd}</p>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-900 mb-1 line-clamp-2">${item.tema}</h3>
+                        <p class="text-[11px] text-violet-700 font-medium mb-3 flex items-center gap-1">
+                            <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i> ${item.fechasText}
+                        </p>
+
+                        <div class="bg-slate-50/80 p-3 rounded-2xl border border-slate-100 mb-4">
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Destreza (DCD):</span>
+                            <p class="text-xs text-slate-600 line-clamp-3 leading-relaxed font-medium">${item.dcd}</p>
+                        </div>
                     </div>
 
-                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                        <button onclick="toggleDone(${item.sem})" class="text-xs font-semibold px-2.5 py-1 rounded-xl flex items-center gap-1.5 transition ${
-                            isDone ? 'bg-emerald-100 text-emerald-800' : 'text-slate-400 hover:bg-slate-100'
-                        }">
-                            <i data-lucide="${isDone ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>
-                            <span>${isDone ? 'Lista' : 'Pendiente'}</span>
-                        </button>
-
-                        <button onclick="openPlannerModal(${item.sem})" class="px-3 py-1.5 bg-violet-100 hover:bg-violet-200 text-violet-900 font-bold text-xs rounded-xl transition flex items-center gap-1 shadow-sm">
-                            <i data-lucide="eye" class="w-3.5 h-3.5 text-violet-700"></i> Plan ERCA
-                        </button>
-                    </div>
+                    <button onclick="openPlannerModal(${item.sem})" class="w-full py-2.5 bg-violet-50 hover:bg-violet-100 text-violet-900 font-semibold text-xs rounded-xl transition flex items-center justify-center gap-2 border border-violet-200/60">
+                        <i data-lucide="layout-template" class="w-4 h-4 text-violet-600"></i> Planificar Rutina ERCA
+                    </button>
                 `;
 
                 container.appendChild(card);
@@ -570,40 +658,14 @@
             lucide.createIcons();
         }
 
-        function setFilter(filter) {
-            currentFilter = filter;
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.className = 'tab-btn px-3.5 py-2 rounded-2xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
-            });
-            const activeTab = document.getElementById(`tab-${filter}`);
-            if (activeTab) {
-                activeTab.className = 'tab-btn px-3.5 py-2 rounded-2xl text-xs font-semibold bg-violet-600 text-white shadow-sm transition';
-            }
-            renderCards();
-        }
-
-        function toggleDone(sem) {
-            const currentPlan = getCurrentPlan();
-            if (!currentPlan.completedWeeks) currentPlan.completedWeeks = [];
-
-            if (currentPlan.completedWeeks.includes(sem)) {
-                currentPlan.completedWeeks = currentPlan.completedWeeks.filter(s => s !== sem);
-            } else {
-                currentPlan.completedWeeks.push(sem);
-            }
-
-            savePlansToStorage();
-            renderCards();
-        }
-
-        // MODAL DE PLANIFICACIÓN
-        function openPlannerModal(sem) {
-            const dataset = getCurrentPlan().data;
-            const item = dataset.find(w => w.sem === sem);
+        // MODAL ERCA
+        function openPlannerModal(semNum) {
+            const dataset = getActiveDataset();
+            const item = dataset.find(w => w.sem === semNum);
             if (!item) return;
 
-            currentSelectedSem = sem;
-            const rutina = generateRutina(item);
+            currentSelectedSem = semNum;
+            const rutina = generateDynamicActivities(item);
 
             document.getElementById('modal-week-num').textContent = `Semana ${item.sem}`;
             document.getElementById('modal-dates').textContent = item.fechasText;
@@ -617,59 +679,78 @@
 
             document.getElementById('modal-competencias').textContent = item.competencias;
 
-            const isDone = (getCurrentPlan().completedWeeks || []).includes(sem);
+            const completedList = JSON.parse(localStorage.getItem(`eight_completed_${activeMappingId}`) || '[]');
+            const isDone = completedList.includes(semNum);
             const doneBtn = document.getElementById('modal-done-btn');
             
-            doneBtn.textContent = isDone ? 'Marcar como Pendiente' : 'Marcar como Planificada';
-            doneBtn.onclick = () => {
-                toggleDone(sem);
-                openPlannerModal(sem);
-            };
+            if (isDone) {
+                doneBtn.textContent = 'Marcar como Pendiente';
+                doneBtn.className = 'w-full sm:w-auto px-4 py-2 bg-amber-100 text-amber-900 text-xs font-semibold rounded-xl hover:bg-amber-200 transition';
+            } else {
+                doneBtn.textContent = 'Marcar como Planificada';
+                doneBtn.className = 'w-full sm:w-auto px-4 py-2 bg-emerald-100 text-emerald-900 text-xs font-semibold rounded-xl hover:bg-emerald-200 transition';
+            }
 
+            doneBtn.onclick = () => toggleWeekDone(semNum);
             document.getElementById('planner-modal').classList.remove('hidden');
-            lucide.createIcons();
         }
 
         function closeModal() {
             document.getElementById('planner-modal').classList.add('hidden');
         }
 
-        // COPIAR PLAN PARA TEAMS
-        function copyWeeklyPlan() {
-            const dataset = getCurrentPlan().data;
-            const item = dataset.find(w => w.sem === currentSelectedSem);
-            if (!item) return;
+        function toggleWeekDone(semNum) {
+            let completedList = JSON.parse(localStorage.getItem(`eight_completed_${activeMappingId}`) || '[]');
+            if (completedList.includes(semNum)) {
+                completedList = completedList.filter(id => id !== semNum);
+            } else {
+                completedList.push(semNum);
+            }
+            localStorage.setItem(`eight_completed_${activeMappingId}`, JSON.stringify(completedList));
+            closeModal();
+            renderCards();
+        }
 
-            const rutina = generateRutina(item);
+        function copyWeeklyPlan() {
+            if (!currentSelectedSem) return;
+            const dataset = getActiveDataset();
+            const item = dataset.find(w => w.sem === currentSelectedSem);
+            const rutina = generateDynamicActivities(item);
 
             const textToCopy = `📌 PLANIFICACIÓN SEMANAL — EIGHT ACADEMY (2026-2027)
-📘 Plan: ${getCurrentPlan().name}
-🔹 Semana ${item.sem} (${item.fechasText})
-🎯 Tema: ${item.tema}
-📜 DCD: ${item.dcd}
+👤 Docente: ${teacherProfile.name} | Materia: ${teacherProfile.subject}
+🗓️ Semana ${item.sem} (${item.fechasText})
+📘 Tema: ${item.tema}
+🎯 DCD: ${item.dcd}
 
-RUTINA DE APRENDIZAJE:
-1. Activación: ${rutina.a}
-2. Anticipación: ${rutina.r}
-3. Construcción: ${rutina.c}
-4. Consolidación: ${rutina.k}
+🟡 1. ACTIVACIÓN:
+${rutina.a}
 
-💡 Competencias: ${item.competencias}`;
+🔵 2. ANTICIPACIÓN:
+${rutina.r}
+
+🟢 3. CONSTRUCCIÓN:
+${rutina.c}
+
+🟣 4. CONSOLIDACIÓN:
+${rutina.k}
+
+💻 Entorno Digital: Plataforma Pleno • Canvas LMS • MS Teams`;
 
             navigator.clipboard.writeText(textToCopy).then(() => {
-                alert('¡Plan de clase copiado al portapapeles! Puedes pegarlo directamente en Teams o Canvas LMS.');
+                alert('¡Plan de clase copiado al portapapeles listo para ser pegado en MS Teams!');
             });
         }
 
-        // SIMULADOR DE FECHA
+        // SIMULADOR
         function toggleSimulatedDateModal() {
             document.getElementById('date-modal').classList.toggle('hidden');
         }
 
         function applySimulatedDate() {
-            const val = document.getElementById('simulated-date-input').value;
-            if (val) {
-                simulatedDate = val;
+            const dateVal = document.getElementById('simulated-date-input').value;
+            if (dateVal) {
+                simulatedDate = dateVal;
                 updateLiveDate();
                 renderCards();
                 toggleSimulatedDateModal();
@@ -683,10 +764,24 @@ RUTINA DE APRENDIZAJE:
             toggleSimulatedDateModal();
         }
 
-        // INICIALIZAR
-        window.addEventListener('DOMContentLoaded', () => {
-            initPlans();
-        });
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = 'tab-btn px-3.5 py-2 rounded-2xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
+            });
+            const activeBtn = document.getElementById(`tab-${filter}`);
+            if (activeBtn) {
+                activeBtn.className = 'tab-btn px-3.5 py-2 rounded-2xl text-xs font-semibold bg-violet-600 text-white shadow-sm';
+            }
+            renderCards();
+        }
+
+        // INICIALIZACIÓN
+        window.onload = function() {
+            initStore();
+            updateLiveDate();
+            renderCards();
+        };
     </script>
 </body>
 </html>
