@@ -333,7 +333,7 @@
             }
         }
 
-        // CARGA DE EXCEL DE CUALQUIER DOCENTE
+        // CARGA Y PROCESAMIENTO DE EXCEL CORREGIDO
         function triggerFileUpload() {
             document.getElementById('excel-file-input').click();
         }
@@ -353,47 +353,53 @@
                 parseAndMapExcelData(jsonRows, file.name);
             };
             reader.readAsArrayBuffer(file);
-            event.target.value = ''; // Reset input
+            event.target.value = '';
         }
 
         function parseAndMapExcelData(rows, fileName) {
             let parsedDataset = [];
-            let currentSem = 1;
+            let weekCounter = 1;
 
             for (let i = 0; i < rows.length; i++) {
                 const row = rows[i];
                 if (!row || row.length === 0) continue;
 
-                const rowStr = row.join(" ").toLowerCase();
-                if (rowStr.includes("trimestre") || rowStr.includes("autor") || rowStr.includes("área")) continue;
+                const rowText = row.map(cell => cell !== null && cell !== undefined ? String(cell).trim() : "").filter(Boolean);
+                if (rowText.length === 0) continue;
 
-                let semNo = null;
-                let tema = "";
-                let dcd = "";
-                let comp = "";
-                let unit = "U1";
-                let trim = "T1";
+                const fullRowStr = rowText.join(" ").toLowerCase();
+                
+                // Omitir cabeceras o metadatos de la institución
+                if (
+                    fullRowStr.includes("unidad educativa") || 
+                    fullRowStr.includes("autor:") || 
+                    fullRowStr.includes("área:") || 
+                    fullRowStr.includes("plan curricular") ||
+                    fullRowStr.includes("destreza con criterio") && fullRowStr.includes("semana")
+                ) {
+                    continue;
+                }
 
-                row.forEach(cell => {
-                    if (cell === null || cell === undefined) return;
-                    const val = String(cell).trim();
-                    if (/^\d+$/.test(val) && parseInt(val) <= 50) {
-                        semNo = parseInt(val);
-                    } else if (val.includes("M.3.") || val.includes("DCD") || val.includes("I.M.") || val.length > 40) {
-                        if (val.includes("M.3.") || val.includes("I.M.") || val.includes("CS.") || val.includes("CN.") || val.includes("LL.")) {
-                            dcd += (dcd ? "\n" : "") + val;
-                        } else {
-                            tema += (tema ? " " : "") + val;
-                        }
-                    } else if (val.toLowerCase().includes("competencia")) {
-                        comp = val;
-                    } else if (/^U\d$/i.test(val)) {
-                        unit = val.toUpperCase();
+                let explicitSem = null;
+                let textBlocks = [];
+
+                rowText.forEach(cellStr => {
+                    // Detectar si la celda es explícitamente "Semana X" o "Sem X"
+                    const semMatch = cellStr.match(/^semana\s*(\d+)/i) || cellStr.match(/^sem\.\s*(\d+)/i);
+                    if (semMatch) {
+                        explicitSem = parseInt(semMatch[1]);
+                    } else if (!/^\d+$/.test(cellStr) && cellStr.length > 2) {
+                        textBlocks.push(cellStr);
                     }
                 });
 
-                if (tema || dcd) {
-                    const semNum = semNo || currentSem;
+                if (textBlocks.length > 0) {
+                    let tema = textBlocks[0];
+                    let dcd = textBlocks.length > 1 ? textBlocks.slice(1).join(" ") : textBlocks[0];
+                    
+                    // Asegurar asignación secuencial limpia
+                    const semNum = explicitSem ? explicitSem : weekCounter;
+
                     const sDate = new Date(academicStart2026);
                     sDate.setDate(sDate.getDate() + (semNum - 1) * 7);
                     
@@ -404,22 +410,23 @@
                     const endStr = eDate.toISOString().split('T')[0];
                     const fechasText = `${sDate.getDate().toString().padStart(2, '0')} al ${eDate.getDate().toString().padStart(2, '0')} ${sDate.toLocaleString('es-EC', { month: 'short' })}. 2026`;
 
+                    let trim = "T1";
                     if (semNum > 27) trim = "T3";
                     else if (semNum > 15) trim = "T2";
 
                     parsedDataset.push({
                         sem: semNum,
                         trim: trim,
-                        unit: unit,
+                        unit: `U${Math.ceil(semNum / 6)}`,
                         startDate: startStr,
                         endDate: endStr,
                         fechasText: fechasText,
-                        tema: tema || "Tema curricular de la semana",
-                        dcd: dcd || "Destreza con Criterio de Desempeño asignada.",
-                        competencias: comp || "Competencias digitales. Razonamiento analítico."
+                        tema: tema,
+                        dcd: dcd,
+                        competencias: "Competencias digitales. Razonamiento crítico y colaborativo."
                     });
 
-                    currentSem = semNum + 1;
+                    weekCounter++;
                 }
             }
 
@@ -440,46 +447,23 @@
                 updateLiveDate();
                 renderCards();
 
-                alert(`¡Nueva planificación "${cleanName}" agregada con éxito! Se han generado ${parsedDataset.length} semanas.`);
+                alert(`¡Planificación "${cleanName}" procesada con éxito! Se han estructurado ${parsedDataset.length} semanas secuenciales.`);
             } else {
-                alert("No se pudieron detectar columnas válidas. Asegúrate de subir un archivo Excel de mapeo curricular válido.");
+                alert("No se pudo extraer información del archivo. Asegúrate de que contenga filas con los temas y destrezas pedagógicas.");
             }
         }
 
-        // GENERADOR DE RUTINAS DIDÁCTICAS
+        // GENERADOR DINÁMICO DE RUTINAS ERCA
         function generateRutina(item) {
-            const t = item.tema.toLowerCase();
-            const d = item.dcd.toLowerCase();
+            const t = item.tema || "tema de estudio";
+            const d = item.dcd || "la destreza clave";
 
-            if (t.includes("plano") || t.includes("coordenada") || d.includes("3.1.2")) {
-                return {
-                    a: "Dinámica 'Geolocalizadores de Ecuador': Exploración guiada en GeoGebra/Google Earth para ubicar puntos cardinales y coordenadas.",
-                    r: "¿Cómo logra un GPS o un videojuego de mapas ubicar tu posición exacta en la pantalla?",
-                    c: "Construcción interactiva del sistema de coordenadas cartesianas con pares ordenados enteros positivos.",
-                    k: "Búsqueda del tesoro digital en Canvas LMS enviando coordenadas exactas de puntos clave."
-                };
-            } else if (t.includes("fraccion") || d.includes("3.1.39") || d.includes("3.1.40")) {
-                return {
-                    a: "Uso de simuladores interactivos PhET para fraccionar alimentos y figuras geométricas en grupos.",
-                    r: "¿Por qué es fundamental tener partes con el mismo denominador antes de sumarlas o restarlas?",
-                    c: "Modelación de simplificaciones y algoritmos de denominador común en pizarra digital.",
-                    k: "Resolución de retos prácticos aplicados a recetas y repartos en la Plataforma Pleno."
-                };
-            } else if (t.includes("estadística") || t.includes("diagrama") || d.includes("3.3.1")) {
-                return {
-                    a: "Votación en vivo usando Microsoft Forms para recopilar datos de preferencias del grupo.",
-                    r: "¿De qué forma un gráfico de barras nos permite tomar decisiones más rápidas que una lista de números?",
-                    c: "Creación guiada de tablas de frecuencia y gráficos de barras usando herramientas digitales.",
-                    k: "Análisis de reportes estadísticos sencillos e interpretación de resultados en MS Teams."
-                };
-            } else {
-                return {
-                    a: "Juego de activación cognitiva gamificado en Kahoot o Quizizz sobre conocimientos previos.",
-                    r: "Pregunta reflexiva contextualizada para despertar la curiosidad sobre la aplicación del tema.",
-                    c: "Desarrollo del concepto paso a paso con esquemas visuales, ejemplos resueltos y ejercitación guiada.",
-                    k: "Ejercitación formativa individual y comprobación rápida de conocimientos en la Plataforma Pleno."
-                };
-            }
+            return {
+                a: `Dinámica 'Exploración Activa': Preguntas detonantes y activación de saberes previos con herramientas digitales sobre: "${t}".`,
+                r: `Reflexión guiada: ¿Cuál es la importancia práctica de comprender "${t}" en entornos reales y disciplinares?`,
+                c: `Construcción conceptual: Exposición participativa, análisis estructurado y ejercitación guiada enfocado en: ${d}.`,
+                k: `Consolidación y aplicación: Resolución individual o grupal de retos prácticos y comprobación en Plataforma Pleno/Canvas.`
+            };
         }
 
         function getCurrentDateObj() {
